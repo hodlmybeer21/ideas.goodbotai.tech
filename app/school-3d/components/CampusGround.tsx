@@ -563,11 +563,11 @@ function Tree({ type }: { type: 'pine' | 'oak' | 'bushy' }) {
         </mesh>
         <mesh castShadow position={[0, 1.9, 0]}>
           <coneGeometry args={[1.0, 1.6, 8]} />
-          <meshStandardMaterial color="#2E7D32" />
+          <meshStandardMaterial color="#127970" />
         </mesh>
         <mesh castShadow position={[0, 2.7, 0]}>
           <coneGeometry args={[0.72, 1.2, 8]} />
-          <meshStandardMaterial color="#43A047" />
+          <meshStandardMaterial color="#36ac85" />
         </mesh>
       </>
     );
@@ -581,15 +581,15 @@ function Tree({ type }: { type: 'pine' | 'oak' | 'bushy' }) {
         </mesh>
         <mesh castShadow position={[0, 1.9, 0]}>
           <sphereGeometry args={[1.0, 10, 8]} />
-          <meshStandardMaterial color="#558B2F" roughness={0.9} />
+          <meshStandardMaterial color="#bd4561" roughness={0.9} />
         </mesh>
         <mesh castShadow position={[-0.4, 2.4, 0.2]}>
           <sphereGeometry args={[0.7, 10, 8]} />
-          <meshStandardMaterial color="#689F38" roughness={0.9} />
+          <meshStandardMaterial color="#ed7059" roughness={0.9} />
         </mesh>
         <mesh castShadow position={[0.5, 2.2, -0.3]}>
           <sphereGeometry args={[0.6, 10, 8]} />
-          <meshStandardMaterial color="#7CB342" roughness={0.9} />
+          <meshStandardMaterial color="#ffad65" roughness={0.9} />
         </mesh>
       </>
     );
@@ -603,19 +603,19 @@ function Tree({ type }: { type: 'pine' | 'oak' | 'bushy' }) {
       </mesh>
       <mesh castShadow position={[0, 1.1, 0]}>
         <sphereGeometry args={[0.7, 10, 8]} />
-        <meshStandardMaterial color="#558B2F" roughness={0.9} />
+        <meshStandardMaterial color="#bd4561" roughness={0.9} />
       </mesh>
       <mesh castShadow position={[-0.4, 1.3, 0.1]}>
         <sphereGeometry args={[0.45, 10, 8]} />
-        <meshStandardMaterial color="#689F38" roughness={0.9} />
+        <meshStandardMaterial color="#ed7059" roughness={0.9} />
       </mesh>
       <mesh castShadow position={[0.4, 1.4, -0.2]}>
         <sphereGeometry args={[0.4, 10, 8]} />
-        <meshStandardMaterial color="#7CB342" roughness={0.9} />
+        <meshStandardMaterial color="#ffad65" roughness={0.9} />
         </mesh>
       <mesh castShadow position={[0, 1.7, 0.3]}>
         <sphereGeometry args={[0.35, 10, 8]} />
-        <meshStandardMaterial color="#43A047" roughness={0.9} />
+        <meshStandardMaterial color="#36ac85" roughness={0.9} />
       </mesh>
     </>
   );
@@ -851,7 +851,7 @@ function Amphitheater() {
       {/* Performance space (small flat plaza) */}
       <mesh receiveShadow position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[1.8, 32]} />
-        <meshStandardMaterial color="#D7CCC8" roughness={0.85} />
+        <meshStandardMaterial color="#21657b" roughness={0.85} />
       </mesh>
       {/* Performance space center marker */}
       <mesh position={[0, 0.15, 0]}>
@@ -1013,42 +1013,22 @@ function ClockTower() {
       {/* Clock section (wider) */}
       <mesh castShadow position={[0, 3.0, 0]}>
         <boxGeometry args={[1.3, 0.9, 1.3]} />
-        <meshStandardMaterial color="#D7CCC8" roughness={0.7} />
+        <meshStandardMaterial color="#21657b" roughness={0.7} />
       </mesh>
-      {/* Clock faces on 4 sides */}
-      <mesh position={[0, 3.0, 0.66]}>
-        <cylinderGeometry args={[0.32, 0.32, 0.02, 32]} />
-        <meshStandardMaterial color="#FFFFFF" />
-      </mesh>
-      <mesh position={[0.66, 3.0, 0]} rotation={[0, Math.PI / 2, 0]}>
-        <cylinderGeometry args={[0.32, 0.32, 0.02, 32]} />
-        <meshStandardMaterial color="#FFFFFF" />
-      </mesh>
-      <mesh position={[0, 3.0, -0.66]} rotation={[0, Math.PI, 0]}>
-        <cylinderGeometry args={[0.32, 0.32, 0.02, 32]} />
-        <meshStandardMaterial color="#FFFFFF" />
-      </mesh>
-      <mesh position={[-0.66, 3.0, 0]} rotation={[0, -Math.PI / 2, 0]}>
-        <cylinderGeometry args={[0.32, 0.32, 0.02, 32]} />
-        <meshStandardMaterial color="#FFFFFF" />
-      </mesh>
-      {/* Clock hands on front (+Z) face */}
-      <mesh position={[0, 3.0, 0.67]} rotation={[0, 0, Math.PI / 4]}>
-        <boxGeometry args={[0.04, 0.22, 0.02]} />
-        <meshStandardMaterial color="#2D1B00" />
-      </mesh>
-      <mesh position={[0.12, 3.0, 0.67]} rotation={[0, 0, -Math.PI / 6]}>
-        <boxGeometry args={[0.03, 0.26, 0.02]} />
-        <meshStandardMaterial color="#2D1B00" />
-      </mesh>
+      {[0,1,2,3].map(i=><group key={i} rotation-y={i*Math.PI/2}>
+        <mesh position={[0,3,.66]}><circleGeometry args={[.38,32]}/><meshBasicMaterial color="#ffc153"/></mesh>
+        <mesh position={[0,3,.67]}><circleGeometry args={[.32,32]}/><meshBasicMaterial color="#ffface"/></mesh>
+        <mesh position={[-.065,3.065,.69]} rotation-z={.785}><boxGeometry args={[.05,.21,.012]}/><meshBasicMaterial color="#162349"/></mesh>
+        <mesh position={[.09,3.09,.69]} rotation-z={-.785}><boxGeometry args={[.04,.28,.012]}/><meshBasicMaterial color="#162349"/></mesh>
+      </group>)}
       {/* Pyramidal roof */}
       <mesh castShadow position={[0, 3.9, 0]} rotation={[0, Math.PI / 4, 0]}>
-        <coneGeometry args={[0.85, 0.9, 4]} />
+        <coneGeometry args={[1.16, 0.9, 4]} />
         <meshStandardMaterial color="#6D4C41" roughness={0.6} />
       </mesh>
       {/* Spire */}
-      <mesh castShadow position={[0, 4.85, 0]}>
-        <cylinderGeometry args={[0.04, 0.04, 0.5, 8]} />
+      <mesh castShadow position={[0, 4.65, 0]}>
+        <cylinderGeometry args={[0.04, 0.04, 0.87, 8]} />
         <meshStandardMaterial color="#BDBDBD" />
       </mesh>
       {/* Gold ball on spire */}
