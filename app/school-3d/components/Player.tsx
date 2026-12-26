@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import Humanoid from './Humanoid';
@@ -12,6 +12,7 @@ const BOUNDS = 28;
 const YAW_RATE = 2.4;             // radians/sec when joystick fully deflected
 
 type Props = {
+  paused: boolean;
   color: string;
   joystick: { x: number; z: number };
   cameraJoystick: number;        // -1..1 horizontal (right = rotate right)
@@ -28,7 +29,7 @@ type Props = {
  * Hold Shift to sprint — speed jumps to 1.7× and the walk-cycle amplitude in
  * Humanoid.tsx reads as "longer strides" through the moving prop.
  */
-export default function Player({ color, joystick, cameraJoystick, yawRef, positionRef }: Props) {
+export default function Player({ paused, color, joystick, cameraJoystick, yawRef, positionRef }: Props) {
   const keysRef = useRef({
     w: false, a: false, s: false, d: false,
     up: false, down: false, left: false, right: false,
@@ -37,7 +38,7 @@ export default function Player({ color, joystick, cameraJoystick, yawRef, positi
   });
   const sprintRef = useRef(false);
   const facingRef = useRef(0);
-  const movingRef = useRef(false);
+  const [motion,setMotion]=useState(0);
   // Imperative ref to the rendered group — updated each frame to mirror
   // positionRef.current. Without this, the visual mesh stays frozen at
   // its initial JSX position while positionRef advances (causing the
@@ -69,9 +70,11 @@ export default function Player({ color, joystick, cameraJoystick, yawRef, positi
     };
   }, []);
 
-  const cameraTarget = useRef(new THREE.Vector3(0, 8, 22));
+  const cameraTarget = useRef(new THREE.Vector3(0, 3.4, 10.3));
 
   useFrame((state, delta) => {
+    if(paused)return;
+    delta=Math.min(delta,.1);
     const keys = keysRef.current;
 
     // Camera joystick continuously rotates the camera yaw while held.
@@ -114,8 +117,9 @@ export default function Player({ color, joystick, cameraJoystick, yawRef, positi
     positionRef.current.x = Math.max(-BOUNDS, Math.min(BOUNDS, positionRef.current.x));
     positionRef.current.z = Math.max(-BOUNDS, Math.min(BOUNDS, positionRef.current.z));
 
-    movingRef.current = len > 0;
-    if (movingRef.current) {
+    const nextMotion=(len>0?1:0)|(sprinting?2:0)|(keys.alt?4:0);
+    if(motion!==nextMotion)setMotion(nextMotion);
+    if (len>0) {
       facingRef.current = Math.atan2(wx, wz);
     }
 
@@ -127,8 +131,8 @@ export default function Player({ color, joystick, cameraJoystick, yawRef, positi
 
     // 4. Camera follows at the current yaw angle (orbiting the player)
     const cam = state.camera;
-    const camDist = 13;
-    const camHeight = 9;
+    const camDist = 4.4;
+    const camHeight = 3.4;
     const desired = new THREE.Vector3(
       positionRef.current.x + Math.sin(yaw) * camDist,
       positionRef.current.y + camHeight,
@@ -136,21 +140,20 @@ export default function Player({ color, joystick, cameraJoystick, yawRef, positi
     );
     cameraTarget.current.lerp(desired, Math.min(1, delta * 4));
     cam.position.copy(cameraTarget.current);
-    cam.lookAt(positionRef.current.x, positionRef.current.y + 1, positionRef.current.z);
+    cam.lookAt(positionRef.current.x, positionRef.current.y + 2.3, positionRef.current.z);
   });
 
-  const sprintingNow = keysRef.current.shift || sprintRef.current;
-  const strafingNow  = keysRef.current.alt;
-
+  const sprintingNow = !!(motion & 2);
+  const strafingNow = !!(motion & 4);
   return (
     <group ref={meshRef} position={[0, 0, 8]}>
       <Humanoid
         color={color}
         height={1.0}
-        moving={movingRef.current}
+        moving={!!(motion & 1)}
         sprinting={sprintingNow}
         strafing={strafingNow}
-        facing={facingRef.current}
+        facing={0}
       />
       <FootstepParticles
         positionRef={positionRef}

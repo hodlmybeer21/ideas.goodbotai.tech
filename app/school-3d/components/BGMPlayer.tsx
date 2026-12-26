@@ -54,7 +54,7 @@ export default function BGMPlayer({ audioUrl }: { audioUrl: string }) {
         style={{
           position: 'fixed',
           bottom: 24,
-          right: 24,
+          right: 'calc(50% - 24px)',
           width: 48,
           height: 48,
           borderRadius: '50%',

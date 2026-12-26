@@ -2,8 +2,9 @@
 
 import React, { Suspense, useState, useRef, useCallback, useEffect } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { Sky } from '@react-three/drei';
-import Link from 'next/link';
+import { isAvailable } from './activityMap';
+import Festival from './Festival';
+import './festival.css';
 import * as THREE from 'three';
 import CampusGround from './components/CampusGround';
 import Building from './components/Building';
@@ -33,13 +34,18 @@ export default function School3DPage() {
   const [activeStation, setActiveStation] = useState<string | null>(null);
   const [joystickVec, setJoystickVec]     = useState<{ x: number; z: number }>({ x: 0, z: 0 });
   const [cameraJoystickVec, setCameraJoystickVec] = useState<number>(0);
-  const playerPosRef                      = useRef(new THREE.Vector3(0, 0, 8));
+  const turn=useCallback((v:{x:number;z:number})=>setCameraJoystickVec(v.x),[]);
+  const playerPosRef                      = useRef(new THREE.Vector3(0, 0, 5.9));
   const cameraYawRef                      = useRef(0);
 
+  const [atlas,showAtlas]=useState(false);
+  const [visited,setVisited]=useState<string[]>([]);
+  function enter(b:BuildingT){setPickerBuilding(b);showAtlas(false)}
   // E-to-enter handler (keyboard)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === 'KeyE' && nearBuildingId && !pickerBuilding && !activeStation) {
+      if (atlas) { if(e.code==='Escape')showAtlas(false);return }
+      if (phase==='game' && e.code === 'KeyE' && nearBuildingId && !pickerBuilding && !activeStation) {
         const b = BUILDINGS.find((x) => x.id === nearBuildingId);
         if (b) setPickerBuilding(b);
       } else if (e.code === 'Escape') {
@@ -49,7 +55,7 @@ export default function School3DPage() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [nearBuildingId, pickerBuilding, activeStation]);
+  }, [nearBuildingId, pickerBuilding, activeStation, atlas, phase]);
 
   // Mouse-drag camera rotation. Right mouse button drag (or two-finger drag
   // on touchpads) anywhere on the canvas rotates the camera. Default left
@@ -84,6 +90,7 @@ export default function School3DPage() {
   }, []);
 
   const handlePickStation = useCallback((stationId: string) => {
+    if(isAvailable(stationId))setVisited(old=>old.includes(stationId)?old:[...old,stationId]);
     setActiveStation(stationId);
     setPickerBuilding(null);
   }, []);
@@ -102,40 +109,25 @@ export default function School3DPage() {
   // ── Game ─────────────────────────────────────────────────
   return (
     <div style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#87CEEB' }}>
-      <CanvasErrorBoundary
-        fallback={
-          <>
-            <ambientLight intensity={0.55} />
-            <directionalLight position={[30, 35, 20]} intensity={1.1} />
-            <CampusGround />
-          </>
-        }
-      >
+      <CanvasErrorBoundary fallback={<p className="noGPU">Use Classes to play without 3D.</p>}>
       <Canvas
-        shadows
-        camera={{ position: [0, 10, 18], fov: 55 }}
+        frameloop={activeStation || atlas || pickerBuilding ? 'demand' : 'always'}
+        dpr={[1,1.4]} shadows
+        camera={{ position: [0, 10, 18], fov: 68 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
       >
         <Suspense fallback={null}>
-          <CanvasErrorBoundary
-            fallback={
-              <>
-                <ambientLight intensity={0.55} />
-                <directionalLight position={[30, 35, 20]} intensity={1.1} />
-                <CampusGround />
-              </>
-            }
-          >
-            <Sky sunPosition={[80, 50, 60]} turbidity={5} rayleigh={2} />
+            <Festival/>
+            <fog attach="fog" args={['#ffd5b9',12,60]}/>
             <SkyExtras />
             <ambientLight intensity={0.55} />
-            <hemisphereLight args={['#FFF8F0', '#7CB342', 0.45]} />
+            <hemisphereLight args={['#fff3ed', '#ffabaa', 1.3]} />
             <directionalLight
-              position={[30, 35, 20]}
-              intensity={1.1}
+              position={[-22, 32, 18]}
+              color="#ffe0ad" intensity={2.45}
               castShadow
-              shadow-mapSize-width={2048}
-              shadow-mapSize-height={2048}
+              shadow-mapSize-width={1024}
+              shadow-mapSize-height={1024}
               shadow-camera-left={-35}
               shadow-camera-right={35}
               shadow-camera-top={35}
@@ -154,37 +146,29 @@ export default function School3DPage() {
               />
             ))}
             <NPCs playerPosRef={playerPosRef} />
-            <Player
+            <Player paused={!!(atlas || pickerBuilding || activeStation)}
               color={playerColor}
               joystick={joystickVec}
               cameraJoystick={cameraJoystickVec}
               yawRef={cameraYawRef}
               positionRef={playerPosRef}
             />
-          </CanvasErrorBoundary>
         </Suspense>
       </Canvas>
       </CanvasErrorBoundary>
 
-      {/* HUD */}
-      <div style={hudStyles.header}>
-        <Link href="/" style={hudStyles.backLink}>← GoodBot Kids</Link>
-        <span style={hudStyles.title}>🏫 GoodBot School 3D</span>
-        <button style={hudStyles.exitBtn} onClick={() => setPhase('picker')}>🔄 New Character</button>
-      </div>
-
-      <div style={hudStyles.controls}>
-        <strong>Move:</strong> WASD / Arrows / Left Joystick &nbsp;·&nbsp;
-        <strong>Turn:</strong> Right Joystick / Right-Drag-Mouse &nbsp;·&nbsp;
-        <strong>Enter:</strong> <kbd style={kbd}>E</kbd> &nbsp;·&nbsp;
-        <strong>Close:</strong> <kbd style={kbd}>Esc</kbd>
-      </div>
-
-      {nearBuilding && !pickerBuilding && !activeStation && (
+      {!activeStation&&!pickerBuilding&&<div className="skyBar">
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a href="/">← Home</a><button onClick={()=>{setPhase('picker');showAtlas(false);setNearBuildingId(null);setJoystickVec({x:0,z:0});setCameraJoystickVec(0);playerPosRef.current.set(0,0,5.9);cameraYawRef.current=0}}>Outfit</button>
+        <button onClick={()=>showAtlas(true)}>Classes</button>
+      </div>}
+      {atlas&&<div className="atlas"><div><button onClick={()=>showAtlas(false)}>← Back</button><h2>Pick a place</h2>
+      <p>★ {visited.length} {visited.length===1?'activity':'activities'} tried this visit</p><section>{BUILDINGS.map(b=><button key={b.id} data-place={b.id} onClick={()=>enter(b)}><span>{b.stations[0]?.icon||'🏫'}</span>{b.label}{b.stations.some(s=>visited.includes(s.id))?' ★':''}</button>)}</section></div></div>}
+      {!atlas && nearBuilding && !pickerBuilding && !activeStation && (
         <div style={hudStyles.doorPrompt}>
           <span style={{ fontSize: 28 }}>{nearBuilding.stations[0]?.icon ?? '🏫'}</span>
           <div>
-            <div style={{ fontSize: 18, fontWeight: 700 }}>Press <kbd style={kbdBig}>E</kbd> to enter</div>
+            <div style={{ fontSize: 18, fontWeight: 700 }}>Come inside!</div>
             <div style={{ fontSize: 14, opacity: 0.85 }}>{nearBuilding.label}</div>
           </div>
           <button style={hudStyles.enterBtn} onClick={() => setPickerBuilding(nearBuilding)}>
@@ -205,17 +189,19 @@ export default function School3DPage() {
         <ActivityModal stationId={activeStation} onClose={handleCloseActivity} />
       )}
 
+      <div style={{visibility:atlas||activeStation||pickerBuilding?'hidden':'visible'}}>
       <TouchJoystick
-        onMove={(v) => setJoystickVec({ x: v.x, z: v.z })}
+        onMove={setJoystickVec}
         position={{ bottom: 24, left: 24 }}
         mode="move"
       />
       <TouchJoystick
-        onMove={(v) => setCameraJoystickVec(v.x)}
+        onMove={turn}
         position={{ bottom: 24, right: 24 }}
         mode="camera"
       />
 
+      </div>
       <BGMPlayer audioUrl="/school-3d/bgm.mp3" />
     </div>
   );
@@ -225,41 +211,14 @@ export default function School3DPage() {
 function CharacterPicker({ onStart, colors }: { onStart: (c: string) => void; colors: typeof PLAYER_COLORS }) {
   const [selected, setSelected] = useState(colors[0].color);
   return (
-    <div style={pickerStyles.wrap}>
-      <div style={pickerStyles.card}>
-        <div style={pickerStyles.mascot}>🤖</div>
-        <h1 style={pickerStyles.title}>School 3D Explorer</h1>
-        <p style={pickerStyles.subtitle}>Pick your character!</p>
-        <div style={pickerStyles.colorRow}>
-          {colors.map((c) => (
-            <button
-              key={c.color}
-              onClick={() => setSelected(c.color)}
-              title={c.label}
-              style={{
-                ...pickerStyles.colorBtn,
-                background: c.color,
-                boxShadow: selected === c.color ? '0 0 0 4px #2D1B00' : 'none',
-                transform: selected === c.color ? 'scale(1.15)' : 'scale(1)',
-              }}
-            >
-              <span style={{ fontSize: 24 }}>{c.emoji}</span>
-            </button>
-          ))}
-        </div>
-        <div style={pickerStyles.preview}>
-          <div style={{ ...pickerStyles.previewChar, background: selected }}>
-            <span style={pickerStyles.previewEmoji}>😊</span>
-          </div>
-          <span style={pickerStyles.previewLabel}>You</span>
-        </div>
-        <button style={pickerStyles.goBtn} onClick={() => onStart(selected)}>
-          Let&apos;s Go! →
-        </button>
-        <p style={{ marginTop: 12, fontSize: 13, color: '#5C4033', opacity: 0.7 }}>
-          Explore 12 buildings around the courtyard · WASD to move · E to enter
-        </p>
-      </div>
+    <div className="sunrise">
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+      <a href="/">← Home</a>
+      <div className="ticket"><strong>GOODBOT • SCHOOL 3D</strong><h1>Balloon Valley</h1>
+      <p>Choose your explorer’s color</p>
+      <section>{colors.map(c=><button key={c.color} aria-label={c.label} aria-pressed={selected===c.color} style={{background:c.color}} onClick={()=>setSelected(c.color)}>{selected===c.color?'✓':''}</button>)}</section>
+      <button onClick={()=>onStart(selected)}>Let&apos;s Go! →</button>
+      <small>Walk with the left stick. Turn with the right.<br/>Tap Classes to jump straight into a game.</small></div>
     </div>
   );
 }
@@ -290,56 +249,10 @@ class CanvasErrorBoundary extends React.Component<
   }
 }
 
-const kbd = {
-  display: 'inline-block',
-  padding: '1px 7px',
-  background: 'white',
-  border: '2px solid #2D1B00',
-  borderRadius: 5,
-  fontFamily: 'monospace',
-  fontSize: 13,
-  fontWeight: 700,
-  color: '#2D1B00',
-  boxShadow: '0 2px 0 #2D1B00',
-};
-const kbdBig = { ...kbd, padding: '3px 10px', fontSize: 16 };
-
 const hudStyles = {
-  header: {
-    position: 'absolute' as const,
-    top: 0, left: 0, right: 0,
-    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-    background: 'rgba(255,255,255,0.95)',
-    borderBottom: '3px solid #FFD93D',
-    padding: '8px 16px',
-    fontFamily: 'Fredoka, sans-serif',
-    zIndex: 10,
-  },
-  backLink: { fontSize: 14, fontWeight: 600, color: '#5C4033', textDecoration: 'none' },
-  title: { fontSize: 18, fontWeight: 700, color: '#FF6B9D' },
-  exitBtn: {
-    fontSize: 13, fontWeight: 600,
-    background: 'none', border: '2px solid #E5E0D8',
-    borderRadius: 10, padding: '4px 12px',
-    cursor: 'pointer', color: '#5C4033',
-    fontFamily: 'Fredoka, sans-serif',
-  },
-  controls: {
-    position: 'absolute' as const,
-    bottom: 16, left: 16,
-    background: 'rgba(255,255,255,0.92)',
-    border: '2px solid #FFD93D',
-    borderRadius: 12,
-    padding: '8px 14px',
-    fontFamily: 'Fredoka, sans-serif',
-    fontSize: 12,
-    color: '#5C4033',
-    zIndex: 10,
-    maxWidth: 'calc(100vw - 200px)',
-  },
   doorPrompt: {
     position: 'absolute' as const,
-    top: 80, left: '50%',
+    width: 'min(94%,360px)', top: 80, left: '50%',
     transform: 'translateX(-50%)',
     background: 'white',
     border: '3px solid #FFD93D',
@@ -362,51 +275,5 @@ const hudStyles = {
     cursor: 'pointer',
     fontFamily: 'Fredoka, sans-serif',
     boxShadow: '0 3px 0 #CC3366',
-  },
-};
-
-const pickerStyles = {
-  wrap: {
-    minHeight: '100vh',
-    background: 'linear-gradient(135deg, #FFF8F0, #FFF0E4)',
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    fontFamily: 'Fredoka, sans-serif', padding: 24,
-  },
-  card: {
-    background: 'white', borderRadius: 28,
-    padding: '40px 36px', textAlign: 'center' as const,
-    boxShadow: '0 8px 40px rgba(0,0,0,0.1)', border: '3px solid #FFD93D',
-    maxWidth: 380, width: '100%',
-  },
-  mascot: { fontSize: 72, marginBottom: 8 },
-  title: { fontSize: 28, fontWeight: 700, color: '#FF6B9D', marginBottom: 4 },
-  subtitle: { fontSize: 16, color: '#5C4033', marginBottom: 24 },
-  colorRow: {
-    display: 'flex', justifyContent: 'center', gap: 14,
-    marginBottom: 28, flexWrap: 'wrap' as const,
-  },
-  colorBtn: {
-    width: 52, height: 52, borderRadius: '50%',
-    border: '3px solid white', cursor: 'pointer',
-    transition: 'transform 0.15s, box-shadow 0.15s',
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-  },
-  preview: {
-    display: 'flex', flexDirection: 'column' as const, alignItems: 'center',
-    gap: 6, marginBottom: 28,
-  },
-  previewChar: {
-    width: 72, height: 72, borderRadius: '50%',
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-  },
-  previewEmoji: { fontSize: 36 },
-  previewLabel: { fontSize: 13, color: '#5C4033', fontWeight: 600 },
-  goBtn: {
-    background: '#FF6B9D', color: 'white',
-    border: 'none', borderRadius: 16,
-    padding: '16px 36px', fontSize: 20, fontWeight: 700,
-    cursor: 'pointer', fontFamily: 'Fredoka, sans-serif',
-    boxShadow: '0 4px 0 #CC3366',
   },
 };

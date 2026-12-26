@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Link from 'next/link';
+import './lagoon.css';
 import DrawingCanvas from './components/DrawingCanvas';
 import StoryMachine from './components/StoryMachine';
 import CodeBots from './components/CodeBots';
@@ -118,210 +118,7 @@ type View =
   | 'galaxy'
   | 'tank'
   | 'paragraph'
-  | 'dashboard';
-
-export default function Home() {
-  const [view, setView] = useState<View>('home');
-  const [kidName, setKidName] = useState('');
-  const [isWelcomed, setIsWelcomed] = useState(false);
-  const [showConfetti, setShowConfetti] = useState(false);
-  // Default to Grade 1 so existing users / younger siblings keep their games visible on first load.
-  const [activeTrack, setActiveTrack] = useState<Track>('g1');
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem('goodbotkids_name');
-      if (saved) {
-        setKidName(saved);
-        setIsWelcomed(true);
-      }
-      // Migrate from the old goodbotkids_grade key (kept until 2026-08-29 refactor).
-      const oldGrade = localStorage.getItem('goodbotkids_grade');
-      if (oldGrade) {
-        const migrated: Track = oldGrade === '2' ? 'g2' : 'g1';
-        localStorage.setItem('goodbotkids_track', migrated);
-        localStorage.removeItem('goodbotkids_grade');
-        setActiveTrack(migrated);
-      } else {
-        const newTrack = localStorage.getItem('goodbotkids_track');
-        if (newTrack === 'g2' || newTrack === 'feelings') setActiveTrack(newTrack);
-      }
-    } catch {}
-  }, []);
-
-  const handleWelcome = (name: string) => {
-    try { localStorage.setItem('goodbotkids_name', name); } catch {}
-    setKidName(name);
-    setIsWelcomed(true);
-    setShowConfetti(true);
-    setTimeout(() => setShowConfetti(false), 3000);
-  };
-
-  const handleNameReset = () => {
-    try { localStorage.removeItem('goodbotkids_name'); } catch {}
-    setKidName('');
-    setIsWelcomed(false);
-  };
-
-  if (!isWelcomed) {
-    return <WelcomeScreen onEnter={handleWelcome} />;
-  }
-
-  if (showConfetti) {
-    <Confetti />;
-  }
-
-  return (
-    <>
-      {showConfetti && <Confetti />}
-      <header className="app-header">
-        <div className="app-logo">
-          <span>🤖</span>
-          <span>GoodBot Kids</span>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span className="app-greeting">Hi, {kidName}! 👋</span>
-          <button onClick={handleNameReset} style={{ fontSize: 12, background: 'none', border: 'none', cursor: 'pointer', color: '#94A3B8' }}>
-            Change name
-          </button>
-          <Link href="/dashboard" className="parent-link">👨‍👩‍👧 Parent</Link>
-        </div>
-      </header>
-
-      <main className="app-main">
-        {view === 'home' && (
-          <HomeScreen
-            setView={setView}
-            kidName={kidName}
-            activeTrack={activeTrack}
-            onTrackChange={setActiveTrack}
-          />
-        )}
-        {view === 'draw' && <DrawingCanvas onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'story' && <StoryMachine kidName={kidName} onBack={() => setView('home')} />}
-        {view === 'match' && <AnimalMatch onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'sound' && <SoundLab onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'math' && <MathLab onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'madlib' && <MadLibs onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'readalong' && <ReadAlong onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'time' && <TellTime onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'robot' && <IsTheRobotRight onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'truefalse' && <TrueFalse onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'sentence' && <SentenceBuilder onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'equal' && <EqualParts />}
-        {view === 'syllable' && <SyllableScooper />}
-        {view === 'codebots' && <CodeBots onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'statefinder' && <StateFinder onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'pixelstudio' && <PixelCanvas onBack={() => setView('home')} />}
-        {view === 'colorlab' && <ColorLab onBack={() => setView('home')} />}
-        {view === 'tensones' && <TensOnesExplorer onBack={() => setView('home')} />}
-        {view === 'bossyr' && <BossyRRacer onBack={() => setView('home')} />}
-        {view === 'coin' && <CoinChallenge onBack={() => setView('home')} />}
-        {view === 'storyqa' && <StoryQA onBack={() => setView('home')} />}
-        {view === 'sentfix' && <SentenceFixer onBack={() => setView('home')} />}
-        {view === 'plantcycle' && <PlantLifeCycle onBack={() => setView('home')} />}
-        {view === 'pluralbuilder' && <PluralBuilder onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'basewordsorter' && <BasewordSorter onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'bugcatcher' && <BugCatcher onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'bunnyhop' && <BunnyHop onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'photoframe' && <PhotoFrameMaker onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'mirrordraw' && <MirrorDraw onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'numberbingo' && <NumberBingo onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'beatcomposer' && <BeatComposer onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'dotsandboxes' && <DotsAndBoxes onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'twodigit' && <TwoDigitSprint onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'borrowbay' && <BorrowBay onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'timeto5' && <TimeToFive onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'equalgroups' && <EqualGroups onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'contraction' && <ContractionCoop onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'compound' && <CompoundForge onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'skipcount' && <SkipCounter onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'suffixsort' && <SuffixSorter onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'feelingsmatch' && <FeelingsMatch onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'friendfixer' && <FriendshipFixer onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'moodwheel' && <MoodWheel onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'convstarters' && <ConversationStarters onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'kindwordbingo' && <KindWordBingo onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'shapesafari' && <ShapeSafari onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'oddeven' && <OddEvenOasis onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'comparecastles' && <CompareCastles onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'timetravel' && <TimeTravel onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'tripledigit' && <TripleDigitTreasure onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'arrayarchitect' && <ArrayArchitect onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'hundreds' && <HundredsHideSeek onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'prefixpals' && <PrefixPals onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'pluralpuzzlers' && <PluralPuzzlers onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'contextcluecove' && <ContextClueCove onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'commacrew' && <CommaCrew onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'conjunctionjunction' && <ConjunctionJunction onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'poetrypark' && <PoetryPark onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'earthexplorer' && <EarthExplorer onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'mattermixer' && <MatterMixer onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'tictactoe' && <TicTacToe onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'game2048' && <Game2048 onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'threes' && <Threes onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'match3' && <Match3 onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'stacktower' && <StackTower onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'flappybird' && <FlappyBird onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'tetris' && <Tetris onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'wordle' && <Wordle onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'penguins' && <Penguins onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'lunarlander' && <LunarLander onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'avalanche' && <Avalanche onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'galaxy' && <GalaxyDefenders onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'tank' && <Indestructotank onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'paragraph' && <ParagraphReader onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'wordproblemwoods' && <WordProblemWoods onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'measureme' && <MeasureMe onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'placevaluepirates' && <PlaceValuePirates onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'graphgarden' && <GraphGarden onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'plusminus10and100' && <PlusMinus10And100 onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'adjectiveadventure' && <AdjectiveAdventure onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'verbvault' && <VerbVault onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'symmetrysafari' && <SymmetrySafari onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'mapskills' && <MapSkills onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'fivesenseslab' && <FiveSensesLab onBack={() => setView('home')} kidName={kidName} />}
-        {view === 'communityhelpers' && <CommunityHelpers onBack={() => setView('home')} kidName={kidName} />}
-      </main>
-    </>
-  );
-}
-
-function WelcomeScreen({ onEnter }: { onEnter: (name: string) => void }) {
-  const [name, setName] = useState('');
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (name.trim().length >= 2) onEnter(name.trim());
-  };
-
-  const emojis = ['🌈', '🚀', '🦄', '⭐', '🎨', '🎮', '🐱', '🐶', '🦊', '🐸'];
-
-  return (
-    <div className="welcome-overlay slide-up">
-      <div className="welcome-mascot">🤖</div>
-      <h1 className="welcome-title">Welcome to GoodBot Kids!</h1>
-      <p className="welcome-subtitle">What should I call you?</p>
-      <form className="welcome-form" onSubmit={handleSubmit}>
-        <input
-          className="welcome-input"
-          type="text"
-          placeholder="Your name..."
-          value={name}
-          onChange={e => setName(e.target.value)}
-          maxLength={20}
-          autoFocus
-        />
-        <button type="submit" className="btn btn-primary" disabled={name.trim().length < 2}>
-          Let's go! →
-        </button>
-      </form>
-      <div style={{ display: 'flex', gap: 12, fontSize: 32, opacity: 0.6 }}>
-        {emojis.map(e => <span key={e}>{e}</span>)}
-      </div>
-    </div>
-  );
-}
+  | 'dashboard' | 'moonfin' | 'twin' | 'campus';
 
 interface Activity {
   id: View;
@@ -428,487 +225,161 @@ const ACTIVITIES: Activity[] = [
   // Paragraph Reader — 2026-09-19 (2nd grade fluent-reading companion to ReadAlong)
   { id: 'paragraph', icon: '📜', name: 'Paragraph Reader', desc: 'Listen to the story and follow along!', color: 'indigo', track: 'g2' },
 ];
-
-// Maps each 2nd Grade game to its subject category for sub-tab filtering.
-const G2_SUBJECT_MAP: Record<string, 'math' | 'ela' | 'science'> = {
-  // Math (18)
-  twodigit: 'math', borrowbay: 'math', timeto5: 'math',
-  equalgroups: 'math', skipcount: 'math',
-  shapesafari: 'math', oddeven: 'math', comparecastles: 'math',
-  timetravel: 'math', tripledigit: 'math', arrayarchitect: 'math',
-  hundreds: 'math', wordproblemwoods: 'math', measureme: 'math',
-  placevaluepirates: 'math', graphgarden: 'math', plusminus10and100: 'math',
-  symmetrysafari: 'math',
-  // ELA (12)
-  contraction: 'ela', compound: 'ela', suffixsort: 'ela',
-  prefixpals: 'ela', pluralpuzzlers: 'ela', contextcluecove: 'ela',
-  commacrew: 'ela', conjunctionjunction: 'ela', poetrypark: 'ela',
-  adjectiveadventure: 'ela', verbvault: 'ela', paragraph: 'ela',
-  // Science / Social Studies (5)
-  earthexplorer: 'science', mattermixer: 'science',
-  mapskills: 'science', fivesenseslab: 'science', communityhelpers: 'science',
-};
-
-// Maps each 1st Grade game to its subject for sub-tab filtering.
-const G1_SUBJECT_MAP: Record<string, 'reading' | 'math' | 'creative'> = {
-  // Reading / ELA (3)
-  pluralbuilder: 'reading', basewordsorter: 'reading', bugcatcher: 'reading',
-  // Math (2)
-  bunnyhop: 'math', numberbingo: 'math',
-  // Creative (3)
-  photoframe: 'creative', mirrordraw: 'creative', beatcomposer: 'creative',
-};
-
-function TrackTabs({
-  active, onChange, counts,
-}: {
-  active: Track; onChange: (t: Track) => void;
-  counts: { g1: number; g2: number; feelings: number; games: number };
-}) {
-  const tabBase: React.CSSProperties = {
-    flex: 1,
-    fontSize: 14,
-    padding: '11px 10px',
-    border: 'none',
-    borderRadius: 14,
-    cursor: 'pointer',
-    fontFamily: 'Fredoka, sans-serif',
-    fontWeight: 600,
-    transition: 'transform 0.1s, background 0.2s, color 0.2s',
-    whiteSpace: 'nowrap',
-  };
-  return (
-    <div
-      role="tablist"
-      aria-label="Activity track"
-      style={{
-        display: 'flex',
-        gap: 6,
-        marginBottom: 18,
-        background: 'white',
-        padding: 6,
-        borderRadius: 18,
-        boxShadow: 'var(--shadow)',
-        border: '3px solid #E5E0D8',
-      }}
-    >
-      <button
-        role="tab"
-        aria-selected={active === 'g1'}
-        onClick={() => { onChange('g1'); try { localStorage.setItem('goodbotkids_track', 'g1'); } catch {} }}
-        className={`activity-card ${active === 'g1' ? 'green' : ''}`}
-        style={{
-          ...tabBase,
-          background: active === 'g1' ? 'var(--accent-green)' : 'transparent',
-          color: active === 'g1' ? 'white' : 'var(--text-medium)',
-          boxShadow: active === 'g1' ? '0 4px 0 #3D8B47' : 'none',
-          opacity: active === 'g1' ? 1 : 0.85,
-        }}
-      >
-        🟢 1st <span style={{ fontSize: 12, opacity: 0.85 }}>({counts.g1})</span>
-      </button>
-      <button
-        role="tab"
-        aria-selected={active === 'g2'}
-        onClick={() => { onChange('g2'); try { localStorage.setItem('goodbotkids_track', 'g2'); } catch {} }}
-        className={`activity-card ${active === 'g2' ? 'blue' : ''}`}
-        style={{
-          ...tabBase,
-          background: active === 'g2' ? 'var(--accent-blue)' : 'transparent',
-          color: active === 'g2' ? 'white' : 'var(--text-medium)',
-          boxShadow: active === 'g2' ? '0 4px 0 #2299CC' : 'none',
-          opacity: active === 'g2' ? 1 : 0.85,
-        }}
-      >
-        🔵 2nd <span style={{ fontSize: 12, opacity: 0.85 }}>({counts.g2})</span>
-      </button>
-      <button
-        role="tab"
-        aria-selected={active === 'feelings'}
-        onClick={() => { onChange('feelings'); try { localStorage.setItem('goodbotkids_track', 'feelings'); } catch {} }}
-        className={`activity-card ${active === 'feelings' ? 'yellow' : ''}`}
-        style={{
-          ...tabBase,
-          background: active === 'feelings' ? 'var(--accent-yellow)' : 'transparent',
-          color: active === 'feelings' ? 'var(--text-dark)' : 'var(--text-medium)',
-          boxShadow: active === 'feelings' ? '0 4px 0 #CC9900' : 'none',
-          opacity: active === 'feelings' ? 1 : 0.85,
-        }}
-      >
-        🌈 Feelings <span style={{ fontSize: 12, opacity: 0.85 }}>({counts.feelings})</span>
-      </button>
-      <button
-        role="tab"
-        aria-selected={active === 'games'}
-        onClick={() => { onChange('games'); try { localStorage.setItem('goodbotkids_track', 'games'); } catch {} }}
-        className={`activity-card ${active === 'games' ? 'pink' : ''}`}
-        style={{
-          ...tabBase,
-          background: active === 'games' ? 'var(--accent-pink)' : 'transparent',
-          color: active === 'games' ? 'white' : 'var(--text-medium)',
-          boxShadow: active === 'games' ? '0 4px 0 #FF6B9D' : 'none',
-          opacity: active === 'games' ? 1 : 0.85,
-        }}
-      >
-        🎮 Games <span style={{ fontSize: 12, opacity: 0.85 }}>({counts.games})</span>
-      </button>
-    </div>
-  );
+type Room = 'Play' | 'Learn' | 'Play Together';
+const doors:Room[]=['Play','Learn','Play Together'];
+const grades = {g1:'Grade 1', g2:'Grade 2', feelings:'Feelings'} as const;
+const together=['twin','dotsandboxes','tictactoe'];
+const library:Activity[]=[
+ {id:'moonfin',icon:'🐟',name:'Moonfin',desc:'Swim through five magic ponds',track:'games',color:'blue'},
+ {id:'twin',icon:'🏮',name:'Twin Lanterns',desc:'Share a screen or compare clues out loud',track:'games',color:'purple'},
+ ...ACTIVITIES,
+ {id:'campus',icon:'🏫',name:'3D School',desc:'Explore the campus',track:'g1',color:'yellow'}
+];
+const key='kids.shelf.v1';
+function readShelf(){
+ const blank={favorites:[] as View[],seen:[] as View[],trips:0,stars:0,temporary:false};
+ function read(name:string){
+  try{return localStorage.getItem(name)}catch{if(name===key)blank.temporary=true;return null}
+ }
+ function json(name:string){
+  try{return JSON.parse(read(name)||'{}')}catch{return null}
+ }
+ const data=json(key);
+ for(const field of ['favorites','seen'] as const){
+  blank[field]=library.filter(a=>Array.isArray(data?.[field])&&data[field].includes(a.id)).map(a=>a.id);
+ }
+ for(let i=1;i<=20;i++)if(read('twin.trip.'+i)==='won')blank.trips++;
+ const stars=json('moonfin2')?.stars;
+ if(Array.isArray(stars))blank.stars=stars.slice(0,15).reduce((n,v)=>n+(Number.isInteger(v)&&v>=0&&v<=3?v:0),0);
+ return blank;
 }
-
-interface SubjectTab {
-  id: string | null;
-  label: string;
-  emoji: string;
-  color: string;
-  shadow: string;
-  count: number;
+function refreshShelf(old:ReturnType<typeof readShelf>|null,data:ReturnType<typeof readShelf>){
+ return old&&(old.temporary||data.temporary)?{...data,favorites:old.favorites,seen:old.seen,temporary:true}:data;
 }
-
-function SubjectTabs({
-  tabs, active, onChange,
-}: {
-  tabs: SubjectTab[];
-  active: string | null;
-  onChange: (id: string | null) => void;
-}) {
-  const tabBase: React.CSSProperties = {
-    flex: 1,
-    fontSize: 13,
-    padding: '9px 6px',
-    border: 'none',
-    borderRadius: 12,
-    cursor: 'pointer',
-    fontFamily: 'Fredoka, sans-serif',
-    fontWeight: 600,
-    transition: 'transform 0.1s, background 0.2s, color 0.2s',
-    whiteSpace: 'nowrap',
-  };
-  return (
-    <div
-      role="tablist"
-      aria-label="Subject filter"
-      style={{
-        display: 'flex',
-        gap: 6,
-        marginBottom: 16,
-        background: 'white',
-        padding: 5,
-        borderRadius: 16,
-        boxShadow: 'var(--shadow)',
-        border: '2px solid #E5E0D8',
-      }}
-    >
-      {tabs.map(tab => {
-        const isActive = active === tab.id;
-        return (
-          <button
-            key={tab.id ?? 'all'}
-            role="tab"
-            aria-selected={isActive}
-            onClick={() => onChange(tab.id)}
-            className="activity-card"
-            style={{
-              ...tabBase,
-              background: isActive ? tab.color : 'transparent',
-              color: isActive ? 'white' : 'var(--text-medium)',
-              boxShadow: isActive ? tab.shadow : 'none',
-              opacity: isActive ? 1 : 0.85,
-            }}
-          >
-            <span style={{ marginRight: 4 }}>{tab.emoji}</span>
-            {tab.label} <span style={{ fontSize: 12, opacity: 0.85 }}>({tab.count})</span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-function HomeScreen({
-  setView, kidName, activeTrack, onTrackChange,
-}: {
-  setView: (v: View) => void;
-  kidName: string;
-  activeTrack: Track;
-  onTrackChange: (t: Track) => void;
-}) {
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
-
-  const counts = {
-    g1: ACTIVITIES.filter(a => a.track === 'g1').length,
-    g2: ACTIVITIES.filter(a => a.track === 'g2').length,
-    feelings: ACTIVITIES.filter(a => a.track === 'feelings').length,
-    games: ACTIVITIES.filter(a => a.track === 'games').length,
-  };
-
-  // Subject filter for the grade-tab sub-tabs. null = show every subject.
-  const [activeSubject, setActiveSubject] = useState<string | null>(null);
-  const [gamesKind, setGamesKind] = useState<'all' | 'modern' | 'classic'>('all');
-  useEffect(() => {
-    if (activeTrack !== 'g2' && activeTrack !== 'g1') setActiveSubject(null);
-    if (activeTrack !== 'games') setGamesKind('all');
-  }, [activeTrack]);
-
-  // Counts for the active track's subjects.
-  const subjectCounts: Record<string, number> = activeTrack === 'g2'
-    ? {
-        math: ACTIVITIES.filter(a => a.track === 'g2' && G2_SUBJECT_MAP[a.id] === 'math').length,
-        ela: ACTIVITIES.filter(a => a.track === 'g2' && G2_SUBJECT_MAP[a.id] === 'ela').length,
-        science: ACTIVITIES.filter(a => a.track === 'g2' && G2_SUBJECT_MAP[a.id] === 'science').length,
-      }
-    : activeTrack === 'g1'
-    ? {
-        reading: ACTIVITIES.filter(a => a.track === 'g1' && G1_SUBJECT_MAP[a.id] === 'reading').length,
-        math: ACTIVITIES.filter(a => a.track === 'g1' && G1_SUBJECT_MAP[a.id] === 'math').length,
-        creative: ACTIVITIES.filter(a => a.track === 'g1' && G1_SUBJECT_MAP[a.id] === 'creative').length,
-      }
-    : {};
-
-  // Build the sub-tab list for the active grade track.
-  const subjectTabs: SubjectTab[] = activeTrack === 'g2'
-    ? [
-        { id: null,     label: 'All',      emoji: '🎯', color: 'var(--accent-orange)', shadow: '0 4px 0 #CC9900' },
-        { id: 'math',    label: 'Math',     emoji: '🔢', color: 'var(--accent-blue)',   shadow: '0 4px 0 #2299CC' },
-        { id: 'ela',     label: 'Reading',  emoji: '📖', color: 'var(--accent-purple)', shadow: '0 4px 0 #8B5CF6' },
-        { id: 'science', label: 'Science',  emoji: '🌍', color: 'var(--accent-green)',  shadow: '0 4px 0 #3D8B47' },
-      ].map(t => ({ ...t, count: subjectCounts[t.id ?? '_'] ?? 0 }))
-    : activeTrack === 'g1'
-    ? [
-        { id: null,       label: 'All',       emoji: '🎯', color: 'var(--accent-orange)', shadow: '0 4px 0 #CC9900' },
-        { id: 'reading',   label: 'Reading',   emoji: '📖', color: 'var(--accent-purple)', shadow: '0 4px 0 #8B5CF6' },
-        { id: 'math',      label: 'Math',      emoji: '🔢', color: 'var(--accent-blue)',   shadow: '0 4px 0 #2299CC' },
-        { id: 'creative',  label: 'Creative',  emoji: '🎨', color: 'var(--accent-pink)',   shadow: '0 4px 0 #FF6B9D' },
-      ].map(t => ({ ...t, count: subjectCounts[t.id ?? '_'] ?? 0 }))
-    : [];
-
-  // Build the visible cards list based on track + subject filter.
-  const visible = activeTrack === 'g1' && activeSubject
-    ? ACTIVITIES.filter(a => a.track === 'g1' && G1_SUBJECT_MAP[a.id] === activeSubject)
-    : activeTrack === 'g2' && activeSubject
-    ? ACTIVITIES.filter(a => a.track === 'g2' && G2_SUBJECT_MAP[a.id] === activeSubject)
-    : activeTrack === 'games' && gamesKind !== 'all'
-    ? ACTIVITIES.filter(a => a.track === 'games' && (
-        gamesKind === 'modern'
-          ? !['penguins','lunarlander','avalanche','galaxy','tank'].includes(a.id)
-          : ['penguins','lunarlander','avalanche','galaxy','tank'].includes(a.id)
-      ))
-    : ACTIVITIES.filter(a => a.track === activeTrack);
-
-  return (
-    <div className="slide-up">
-      <h2 style={{ fontSize: 26, fontWeight: 700, color: 'var(--accent-pink)' }}>
-        {greeting}, {kidName}! 👋
-      </h2>
-      <p style={{ fontSize: 16, color: 'var(--text-medium)', marginTop: 4, marginBottom: 12 }}>
-        What would you like to do today?
-      </p>
-
-      <TrackTabs active={activeTrack} onChange={onTrackChange} counts={counts} />
-
-      {(activeTrack === 'g2' || activeTrack === 'g1') && subjectTabs.length > 0 && (
-        <SubjectTabs
-          tabs={subjectTabs}
-          active={activeSubject}
-          onChange={setActiveSubject}
-        />
-      )}
-
-      {activeTrack === 'games' && (
-        <div style={{ display: 'flex', gap: 6, marginBottom: 16, background: 'white', padding: 5, borderRadius: 16, boxShadow: 'var(--shadow)', border: '3px solid #E5E0D8' }}>
-          <button
-            onClick={() => setGamesKind('all')}
-            className="activity-card"
-            style={{
-              flex: 1, fontSize: 13, padding: '9px 6px',
-              fontFamily: 'Fredoka, sans-serif', fontWeight: 600,
-              border: 'none', borderRadius: 12, cursor: 'pointer',
-              background: gamesKind === 'all' ? 'var(--accent-orange)' : 'transparent',
-              color: gamesKind === 'all' ? 'white' : 'var(--text-medium)',
-              boxShadow: gamesKind === 'all' ? '0 4px 0 #CC7700' : 'none',
-            }}
-          >
-            🎯 All
-          </button>
-          <button
-            onClick={() => setGamesKind('modern')}
-            className="activity-card"
-            style={{
-              flex: 1, fontSize: 13, padding: '9px 6px',
-              fontFamily: 'Fredoka, sans-serif', fontWeight: 600,
-              border: 'none', borderRadius: 12, cursor: 'pointer',
-              background: gamesKind === 'modern' ? 'var(--accent-blue)' : 'transparent',
-              color: gamesKind === 'modern' ? 'white' : 'var(--text-medium)',
-              boxShadow: gamesKind === 'modern' ? '0 4px 0 #2299CC' : 'none',
-            }}
-          >
-            ⚡ Modern
-          </button>
-          <button
-            onClick={() => setGamesKind('classic')}
-            className="activity-card"
-            style={{
-              flex: 1, fontSize: 13, padding: '9px 6px',
-              fontFamily: 'Fredoka, sans-serif', fontWeight: 600,
-              border: 'none', borderRadius: 12, cursor: 'pointer',
-              background: gamesKind === 'classic' ? 'var(--accent-green)' : 'transparent',
-              color: gamesKind === 'classic' ? 'white' : 'var(--text-medium)',
-              boxShadow: gamesKind === 'classic' ? '0 4px 0 #3D8B47' : 'none',
-            }}
-          >
-            📟 Classic
-          </button>
-        </div>
-      )}
-
-      <div className="activity-grid">
-        {visible.map(a => (
-          <button
-            key={a.id}
-            className={`activity-card ${a.color}`}
-            onClick={() => setView(a.id)}
-            data-track={a.track}
-          >
-            <span className="activity-icon">{a.icon}</span>
-            <span className="activity-name">{a.name}</span>
-            <span className="activity-desc">{a.desc}</span>
-            {a.track === 'g2' && (
-              <span style={{
-                fontSize: 11, fontWeight: 700,
-                background: 'var(--accent-blue)', color: 'white',
-                padding: '3px 10px', borderRadius: 999, marginTop: 4,
-              }}>NEW · 2nd</span>
-            )}
-            {a.track === 'feelings' && (
-              <span style={{
-                fontSize: 11, fontWeight: 700,
-                background: 'var(--accent-yellow)', color: 'var(--text-dark)',
-                padding: '3px 10px', borderRadius: 999, marginTop: 4,
-              }}>NEW · Feelings</span>
-            )}
-          </button>
-        ))}
-      </div>
-
-      {activeTrack === 'g1' && counts.g2 > 0 && (
-        <div style={{
-          textAlign: 'center', marginTop: 28,
-          padding: 16, background: 'white',
-          borderRadius: 16, border: '2px dashed var(--accent-blue)',
-        }}>
-          <p style={{ fontSize: 14, color: 'var(--text-medium)', margin: 0 }}>
-            🆕 Ready for a challenge? Try{' '}
-            <button
-              onClick={() => onTrackChange('g2')}
-              style={{
-                background: 'none', border: 'none',
-                color: 'var(--accent-blue)', fontWeight: 700,
-                cursor: 'pointer', textDecoration: 'underline', padding: 0, fontFamily: 'inherit',
-              }}
-            >
-              2nd Grade games
-            </button>
-            , or warm up with{' '}
-            <button
-              onClick={() => onTrackChange('feelings')}
-              style={{
-                background: 'none', border: 'none',
-                color: '#CC9900', fontWeight: 700,
-                cursor: 'pointer', textDecoration: 'underline', padding: 0, fontFamily: 'inherit',
-              }}
-            >
-              Feelings games
-            </button>!
-          </p>
-        </div>
-      )}
-
-      {activeTrack === 'g2' && counts.feelings > 0 && (
-        <div style={{
-          textAlign: 'center', marginTop: 28,
-          padding: 16, background: 'white',
-          borderRadius: 16, border: '2px dashed var(--accent-yellow)',
-        }}>
-          <p style={{ fontSize: 14, color: 'var(--text-medium)', margin: 0 }}>
-            💛 Need a break? Try{' '}
-            <button
-              onClick={() => onTrackChange('feelings')}
-              style={{
-                background: 'none', border: 'none',
-                color: '#CC9900', fontWeight: 700,
-                cursor: 'pointer', textDecoration: 'underline', padding: 0, fontFamily: 'inherit',
-              }}
-            >
-              Feelings games
-            </button>!
-          </p>
-        </div>
-      )}
-
-      {activeTrack === 'feelings' && (counts.g1 > 0 || counts.g2 > 0) && (
-        <div style={{
-          textAlign: 'center', marginTop: 28,
-          padding: 16, background: 'white',
-          borderRadius: 16, border: '2px dashed #E5E0D8',
-        }}>
-          <p style={{ fontSize: 14, color: 'var(--text-medium)', margin: 0 }}>
-            🧠 Want a brain-stretch?{' '}
-            <button
-              onClick={() => onTrackChange('g1')}
-              style={{
-                background: 'none', border: 'none',
-                color: '#3D8B47', fontWeight: 700,
-                cursor: 'pointer', textDecoration: 'underline', padding: 0, fontFamily: 'inherit',
-              }}
-            >
-              Grade 1 games
-            </button>
-            {' '}or{' '}
-            <button
-              onClick={() => onTrackChange('g2')}
-              style={{
-                background: 'none', border: 'none',
-                color: 'var(--accent-blue)', fontWeight: 700,
-                cursor: 'pointer', textDecoration: 'underline', padding: 0, fontFamily: 'inherit',
-              }}
-            >
-              Grade 2 games
-            </button>
-            {' '}are still here.
-          </p>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Confetti() {
-  const colors = ['#FF6B9D', '#FFD93D', '#6BCBFF', '#6BCB77', '#C084FC', '#FF9F43'];
-  const pieces = Array.from({ length: 50 }, (_, i) => ({
-    id: i,
-    left: `${Math.random() * 100}%`,
-    color: colors[Math.floor(Math.random() * colors.length)],
-    delay: `${Math.random() * 2}s`,
-    size: Math.random() * 8 + 8,
-  }));
-
-  return (
-    <div className="confetti-container">
-      {pieces.map(p => (
-        <div
-          key={p.id}
-          className="confetti-piece"
-          style={{
-            left: p.left,
-            background: p.color,
-            animationDelay: p.delay,
-            width: p.size,
-            height: p.size * 2,
-            borderRadius: 2,
-          }}
-        />
-      ))}
-    </div>
-  );
+export default function Home(){
+ const [room,setRoom]=useState<Room|null>(null);
+ const [grade,setGrade]=useState<keyof typeof grades>('g1');
+ const [view,setView]=useState<View>('home');
+ const [shelf,setShelf]=useState<ReturnType<typeof readShelf>|null>(null);
+ const kidName='Explorer';
+ useEffect(()=>{function refresh(){const data=readShelf();setShelf(old=>refreshShelf(old,data))}
+ refresh();window.addEventListener('pageshow',refresh);return()=>window.removeEventListener('pageshow',refresh)},[view]);
+ function mark(field:'favorites'|'seen',id:View){
+  const data=refreshShelf(shelf,readShelf());
+  const next={...data,[field]:data[field].includes(id)?field==='seen'?data[field]:data[field].filter(x=>x!==id):[...data[field],id]};
+  try{localStorage.setItem(key,JSON.stringify({favorites:next.favorites,seen:next.seen}));next.temporary=false}catch{next.temporary=true}
+  setShelf(next);
+ }
+ function home(){setRoom(null);setView('home');window.scrollTo(0,0)}
+ const homeButton=<button className="hubHome" aria-label="Home" onClick={home}>← Home</button>;
+ if(view==='moonfin'||view==='twin')return <div className="hubFrame">{homeButton}<iframe title={view==='moonfin'?'Moonfin':'Twin Lanterns'} src={'/'+view+'.html'}/></div>;
+ if(view!=='home')return <>{homeButton}<main className="app-main">
+        {view === 'draw' && <DrawingCanvas onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'story' && <StoryMachine kidName={kidName} onBack={() => setView('home')} />}
+        {view === 'match' && <AnimalMatch onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'sound' && <SoundLab onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'math' && <MathLab onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'madlib' && <MadLibs onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'readalong' && <ReadAlong onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'time' && <TellTime onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'robot' && <IsTheRobotRight onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'truefalse' && <TrueFalse onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'sentence' && <SentenceBuilder onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'equal' && <EqualParts />}
+        {view === 'syllable' && <SyllableScooper />}
+        {view === 'codebots' && <CodeBots onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'statefinder' && <StateFinder onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'pixelstudio' && <PixelCanvas onBack={() => setView('home')} />}
+        {view === 'colorlab' && <ColorLab onBack={() => setView('home')} />}
+        {view === 'tensones' && <TensOnesExplorer onBack={() => setView('home')} />}
+        {view === 'bossyr' && <BossyRRacer onBack={() => setView('home')} />}
+        {view === 'coin' && <CoinChallenge onBack={() => setView('home')} />}
+        {view === 'storyqa' && <StoryQA onBack={() => setView('home')} />}
+        {view === 'sentfix' && <SentenceFixer onBack={() => setView('home')} />}
+        {view === 'plantcycle' && <PlantLifeCycle onBack={() => setView('home')} />}
+        {view === 'pluralbuilder' && <PluralBuilder onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'basewordsorter' && <BasewordSorter onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'bugcatcher' && <BugCatcher onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'bunnyhop' && <BunnyHop onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'photoframe' && <PhotoFrameMaker onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'mirrordraw' && <MirrorDraw onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'numberbingo' && <NumberBingo onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'beatcomposer' && <BeatComposer onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'dotsandboxes' && <DotsAndBoxes onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'twodigit' && <TwoDigitSprint onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'borrowbay' && <BorrowBay onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'timeto5' && <TimeToFive onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'equalgroups' && <EqualGroups onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'contraction' && <ContractionCoop onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'compound' && <CompoundForge onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'skipcount' && <SkipCounter onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'suffixsort' && <SuffixSorter onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'feelingsmatch' && <FeelingsMatch onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'friendfixer' && <FriendshipFixer onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'moodwheel' && <MoodWheel onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'convstarters' && <ConversationStarters onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'kindwordbingo' && <KindWordBingo onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'shapesafari' && <ShapeSafari onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'oddeven' && <OddEvenOasis onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'comparecastles' && <CompareCastles onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'timetravel' && <TimeTravel onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'tripledigit' && <TripleDigitTreasure onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'arrayarchitect' && <ArrayArchitect onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'hundreds' && <HundredsHideSeek onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'prefixpals' && <PrefixPals onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'pluralpuzzlers' && <PluralPuzzlers onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'contextcluecove' && <ContextClueCove onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'commacrew' && <CommaCrew onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'conjunctionjunction' && <ConjunctionJunction onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'poetrypark' && <PoetryPark onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'earthexplorer' && <EarthExplorer onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'mattermixer' && <MatterMixer onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'tictactoe' && <TicTacToe onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'game2048' && <Game2048 onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'threes' && <Threes onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'match3' && <Match3 onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'stacktower' && <StackTower onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'flappybird' && <FlappyBird onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'tetris' && <Tetris onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'wordle' && <Wordle onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'penguins' && <Penguins onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'lunarlander' && <LunarLander onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'avalanche' && <Avalanche onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'galaxy' && <GalaxyDefenders onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'tank' && <Indestructotank onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'paragraph' && <ParagraphReader onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'wordproblemwoods' && <WordProblemWoods onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'measureme' && <MeasureMe onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'placevaluepirates' && <PlaceValuePirates onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'graphgarden' && <GraphGarden onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'plusminus10and100' && <PlusMinus10And100 onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'adjectiveadventure' && <AdjectiveAdventure onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'verbvault' && <VerbVault onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'symmetrysafari' && <SymmetrySafari onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'mapskills' && <MapSkills onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'fivesenseslab' && <FiveSensesLab onBack={() => setView('home')} kidName={kidName} />}
+        {view === 'communityhelpers' && <CommunityHelpers onBack={() => setView('home')} kidName={kidName} />}
+ </main></>;
+ function tile(a:Activity){
+  const fav=!!shelf?.favorites.includes(a.id);
+  const label=<><span>{a.icon}</span><strong>{a.name}</strong><small>{a.desc}</small></>;
+  return <article key={a.id}>
+   {a.id==='campus'?<a href="/school-3d" onClick={()=>mark('seen',a.id)}>{label}</a>:<button aria-label={a.name} onClick={()=>{mark('seen',a.id);setView(a.id);window.scrollTo(0,0)}}>{label}</button>}
+   <button className="heart" aria-label={'Favorite '+a.name} aria-pressed={fav} onClick={()=>mark('favorites',a.id)}>{fav?'♥':'♡'}</button>
+   {shelf?.seen.includes(a.id)&&<b aria-label="Explored">✓</b>}
+  </article>
+ }
+ const list=library.filter(a=>!room?shelf?.favorites.includes(a.id):room==='Play Together'?together.includes(a.id):room==='Play'?a.track==='games'&&a.id!=='twin':a.id==='campus'||a.track===grade);
+ if(room==='Learn')list.unshift(...list.splice(list.findIndex(a=>a.id==='campus'),1));
+ return <main className="lagoon">
+ <div className="harbor">
+ {room?homeButton:<div className="buddy"/>}
+ <h1>{room||<>GoodBot <em>Kids</em></>}</h1>
+ {!room&&<nav>{doors.map((name,i)=><button key={name} aria-label={name} onClick={()=>{setRoom(name);window.scrollTo(0,0)}}><span className={'scene s'+i}/>{name}</button>)}</nav>}
+ {room==='Learn'&&<div className="grades">{(Object.keys(grades) as Array<keyof typeof grades>).map(g=><button key={g} aria-pressed={g===grade} onClick={()=>setGrade(g)}>{grades[g]}</button>)}</div>}
+ {!room&&<><p className="passport">✓ {shelf?.seen.length||0} explored　 ★ {shelf?.stars||0} pond stars　 🏮 {shelf?.trips||0}/20 trips</p><h2>My favorites</h2>{!list.length&&<p>Tap a ♡ to keep a game here.</p>}</>}
+ {shelf?.temporary&&<p>Saving is unavailable on this tablet.</p>}
+ <section>{list.map(tile)}</section>
+ {!room&&<a className="parents" href="/dashboard">Parent dashboard</a>}
+ </div></main>
 }
